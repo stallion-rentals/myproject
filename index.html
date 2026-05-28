@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stallion Rentals — Booking Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #17171c;
+    --surface2: #1e1e26;
+    --border: #2a2a35;
+    --purple: #6D28AE;
+    --purple-light: #8b3fd4;
+    --purple-dim: rgba(109,40,174,0.15);
+    --purple-glow: rgba(109,40,174,0.3);
+    --white: #f4f4f6;
+    --muted: #7b7b8d;
+    --danger: #e05252;
+    --success: #4caf82;
+    --warning: #e0963a;
+    --info: #3a8de0;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--white);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo { display: flex; align-items: center; gap: 12px; }
+
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: var(--purple);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 18px; letter-spacing: -0.3px;
+  }
+
+  .logo-text span { color: var(--purple-light); }
+
+  .date-badge {
+    font-size: 12px; color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 6px;
+  }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 16px;
+    letter-spacing: 0.5px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 16px;
+    background: var(--purple); border-radius: 2px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px; margin-bottom: 36px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px; position: relative; overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .card:hover { border-color: var(--purple); transform: translateY(-2px); }
+
+  .card::after {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--card-accent, var(--purple));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .card-label {
+    font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--muted); margin-bottom: 10px;
+  }
+
+  .card-value {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 32px; line-height: 1;
+    color: var(--card-color, var(--white)); margin-bottom: 4px;
+  }
+
+  .card-sub { font-size: 11px; color: var(--muted); }
+
+  .card-icon {
+    position: absolute; top: 18px; right: 18px;
+    font-size: 22px; opacity: 0.25;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px; margin-bottom: 28px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.span2 { grid-column: span 2; }
+  .form-group.span4 { grid-column: span 4; }
+
+  label {
+    font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--muted);
+  }
+
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px var(--purple-dim);
+  }
+
+  select option { background: var(--surface2); }
+  textarea { resize: vertical; min-height: 72px; }
+
+  .form-actions {
+    display: flex; gap: 10px; align-items: center;
+    margin-top: 20px; padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 20px; border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none;
+    transition: all 0.18s; white-space: nowrap;
+  }
+
+  .btn-primary { background: var(--purple); color: #fff; }
+  .btn-primary:hover { background: var(--purple-light); box-shadow: 0 4px 18px var(--purple-glow); }
+
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--purple); color: var(--white); }
+
+  .btn-danger { background: rgba(224,82,82,0.12); color: var(--danger); border: 1px solid rgba(224,82,82,0.25); }
+  .btn-danger:hover { background: rgba(224,82,82,0.22); }
+
+  .btn-success { background: rgba(76,175,130,0.12); color: var(--success); border: 1px solid rgba(76,175,130,0.25); }
+  .btn-success:hover { background: rgba(76,175,130,0.22); }
+
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  .table-toolbar {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
+  }
+
+  .search-wrap { position: relative; flex: 1; max-width: 320px; }
+
+  .search-wrap svg {
+    position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%); color: var(--muted);
+  }
+
+  .search-wrap input { padding-left: 34px; }
+
+  .filter-group { display: flex; gap: 8px; }
+  .filter-group select { width: auto; padding: 8px 12px; font-size: 13px; }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+  }
+
+  table { width: 100%; border-collapse: collapse; min-width: 900px; }
+
+  thead { background: var(--surface2); position: sticky; top: 0; z-index: 10; }
+
+  th {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.7px; text-transform: uppercase;
+    color: var(--muted); padding: 13px 14px;
+    text-align: left; white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    vertical-align: middle; font-size: 13px;
+  }
+
+  tr:hover td { background: rgba(109,40,174,0.05); }
+
+  .client-name { font-weight: 500; color: var(--white); }
+  .client-phone { font-size: 11px; color: var(--muted); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 100px;
+    font-size: 11px; font-weight: 500; white-space: nowrap;
+  }
+
+  .badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  .badge-onroad   { background: rgba(58,141,224,0.15);  color: var(--info); }
+  .badge-returned { background: rgba(76,175,130,0.15);  color: var(--success); }
+  .badge-overdue  { background: rgba(224,82,82,0.15);   color: var(--danger); }
+  .badge-confirmed{ background: rgba(109,40,174,0.2);   color: #b97ef0; }
+  .badge-cancelled{ background: rgba(123,123,141,0.15); color: var(--muted); }
+  .badge-pending  { background: rgba(224,150,58,0.15);  color: var(--warning); }
+
+  .badge-paid    { background: rgba(76,175,130,0.15); color: var(--success); }
+  .badge-unpaid  { background: rgba(224,82,82,0.15);  color: var(--danger); }
+  .badge-partial { background: rgba(224,150,58,0.15); color: var(--warning); }
+
+  .badge-signed    { background: rgba(76,175,130,0.15); color: var(--success); }
+  .badge-notsigned { background: rgba(224,150,58,0.15); color: var(--warning); }
+
+  .amount { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; }
+
+  .actions { display: flex; gap: 6px; align-items: center; }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-state svg { margin-bottom: 16px; opacity: 0.3; }
+  .empty-state p { font-size: 15px; }
+
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    z-index: 200; align-items: center; justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 28px;
+    width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto;
+    animation: slideUp 0.22s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-header {
+    display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 24px;
+  }
+
+  .modal-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; }
+
+  .modal-close {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 22px; line-height: 1;
+    padding: 4px; transition: color 0.15s;
+  }
+
+  .modal-close:hover { color: var(--white); }
+
+  .toast-container {
+    position: fixed; bottom: 24px; right: 24px;
+    display: flex; flex-direction: column; gap: 8px; z-index: 999;
+  }
+
+  .toast {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-left: 3px solid var(--purple);
+    border-radius: var(--radius); padding: 12px 16px;
+    font-size: 13px; min-width: 240px;
+    animation: toastIn 0.2s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .toast.success { border-left-color: var(--success); }
+  .toast.danger  { border-left-color: var(--danger); }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  tr.overdue-row td { background: rgba(224,82,82,0.04); }
+
+  .record-count { font-size: 12px; color: var(--muted); }
+
+  @media (max-width: 1100px) {
+    .cards-grid { grid-template-columns: repeat(3, 1fr); }
+    .form-grid  { grid-template-columns: repeat(2, 1fr); }
+    .form-group.span2 { grid-column: span 1; }
+    .form-group.span4 { grid-column: span 2; }
+  }
+
+  @media (max-width: 720px) {
+    header { padding: 16px; }
+    main   { padding: 20px 14px; }
+    .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-grid  { grid-template-columns: 1fr; }
+    .form-group.span2,
+    .form-group.span4 { grid-column: span 1; }
+    .table-toolbar { flex-direction: column; align-items: stretch; }
+    .search-wrap { max-width: 100%; }
+  }
+
+  @media (max-width: 420px) {
+    .cards-grid { grid-template-columns: 1fr 1fr; }
+    .logo-text  { font-size: 15px; }
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--purple); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🐎</div>
+    <div class="logo-text">Stallion <span>Rentals</span></div>
+  </div>
+  <div class="date-badge" id="headerDate"></div>
+</header>
+
+<main>
+
+  <div class="section-title">Overview</div>
+  <div class="cards-grid">
+    <div class="card" style="--card-accent:#6D28AE;--card-color:#b97ef0;">
+      <span class="card-icon">📋</span>
+      <div class="card-label">Total Bookings</div>
+      <div class="card-value" id="statTotal">0</div>
+      <div class="card-sub">all time</div>
+    </div>
+    <div class="card" style="--card-accent:#3a8de0;--card-color:#3a8de0;">
+      <span class="card-icon">🚗</span>
+      <div class="card-label">On Road</div>
+      <div class="card-value" id="statOnRoad">0</div>
+      <div class="card-sub">currently out</div>
+    </div>
+    <div class="card" style="--card-accent:#e05252;--card-color:#e05252;">
+      <span class="card-icon">⚠️</span>
+      <div class="card-label">Overdue</div>
+      <div class="card-value" id="statOverdue">0</div>
+      <div class="card-sub">past return date</div>
+    </div>
+    <div class="card" style="--card-accent:#e0963a;--card-color:#e0963a;">
+      <span class="card-icon">🔒</span>
+      <div class="card-label">Bond Held</div>
+      <div class="card-value" id="statBond">$0</div>
+      <div class="card-sub">active rentals</div>
+    </div>
+    <div class="card" style="--card-accent:#4caf82;--card-color:#4caf82;">
+      <span class="card-icon">💰</span>
+      <div class="card-label">Revenue Collected</div>
+      <div class="card-value" id="statRevenue">$0</div>
+      <div class="card-sub">paid rentals</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="section-title" id="formTitle">Add Booking</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Client Name *</label>
+        <input type="text" id="fName" placeholder="e.g. James Anderson">
+      </div>
+      <div class="form-group">
+        <label>Phone *</label>
+        <input type="tel" id="fPhone" placeholder="04xx xxx xxx">
+      </div>
+      <div class="form-group">
+        <label>Vehicle Type *</label>
+        <input type="text" id="fVehicle" placeholder="e.g. Toyota HiLux">
+      </div>
+      <div class="form-group">
+        <label>Rego *</label>
+        <input type="text" id="fRego" placeholder="e.g. ABC123" style="text-transform:uppercase">
+      </div>
+      <div class="form-group">
+        <label>Pickup Date *</label>
+        <input type="date" id="fPickup">
+      </div>
+      <div class="form-group">
+        <label>Return Date *</label>
+        <input type="date" id="fReturn">
+      </div>
+      <div class="form-group">
+        <label>Rental Amount ($)</label>
+        <input type="number" id="fRental" placeholder="0.00" min="0" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Bond Amount ($)</label>
+        <input type="number" id="fBond" placeholder="0.00" min="0" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Payment Status</label>
+        <select id="fPayment">
+          <option value="Unpaid">Unpaid</option>
+          <option value="Partial">Partial</option>
+          <option value="Paid">Paid</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Contract Status</label>
+        <select id="fContract">
+          <option value="Not Signed">Not Signed</option>
+          <option value="Signed">Signed</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Booking Status</label>
+        <select id="fStatus">
+          <option value="Confirmed">Confirmed</option>
+          <option value="On Road">On Road</option>
+          <option value="Returned">Returned</option>
+          <option value="Overdue">Overdue</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="form-group"></div>
+      <div class="form-group span4">
+        <label>Notes</label>
+        <textarea id="fNotes" placeholder="Any additional notes about this booking..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="saveBooking()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <span id="formBtnLabel">Add Booking</span>
+      </button>
+      <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+      <span id="editingIndicator" style="font-size:12px;color:var(--purple-light);display:none;">✏️ Editing booking</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="table-toolbar">
+      <div class="section-title" style="margin:0">Bookings</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1;justify-content:flex-end;">
+        <div class="search-wrap">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Search client, rego, vehicle…" oninput="renderTable()">
+        </div>
+        <div class="filter-group">
+          <select id="filterStatus" onchange="renderTable()">
+            <option value="">All Statuses</option>
+            <option>Confirmed</option>
+            <option>On Road</option>
+            <option>Returned</option>
+            <option>Overdue</option>
+            <option>Cancelled</option>
+          </select>
+          <select id="filterPayment" onchange="renderTable()">
+            <option value="">All Payments</option>
+            <option>Paid</option>
+            <option>Unpaid</option>
+            <option>Partial</option>
+          </select>
+        </div>
+        <span class="record-count" id="recordCount"></span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Vehicle / Rego</th>
+            <th>Pickup</th>
+            <th>Return</th>
+            <th>Rental</th>
+            <th>Bond</th>
+            <th>Payment</th>
+            <th>Contract</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bookingsBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        <p>No bookings found</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Notes</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid" id="modalFormGrid"></div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="saveEdit()">Save Notes</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const STORAGE_KEY = 'stallion_bookings';
+let bookings = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let editingId = null;
+let editModalData = {};
+
+document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-AU', {
+  weekday:'long', day:'numeric', month:'long', year:'numeric'
+});
+
+function persist() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+
+function saveBooking() {
+  const name    = document.getElementById('fName').value.trim();
+  const phone   = document.getElementById('fPhone').value.trim();
+  const vehicle = document.getElementById('fVehicle').value.trim();
+  const rego    = document.getElementById('fRego').value.trim().toUpperCase();
+  const pickup  = document.getElementById('fPickup').value;
+  const ret     = document.getElementById('fReturn').value;
+
+  if (!name || !phone || !vehicle || !rego || !pickup || !ret) {
+    toast('Please fill in all required fields.', 'danger');
+    return;
+  }
+
+  if (editingId) {
+    const idx = bookings.findIndex(b => b.id === editingId);
+    if (idx !== -1) bookings[idx] = { ...bookings[idx], ...readForm() };
+    toast('Booking updated.', 'success');
+    editingId = null;
+    document.getElementById('editingIndicator').style.display = 'none';
+    document.getElementById('formBtnLabel').textContent = 'Add Booking';
+    document.getElementById('formTitle').textContent = 'Add Booking';
+  } else {
+    bookings.unshift({ id: uid(), createdAt: new Date().toISOString(), ...readForm() });
+    toast('Booking added.', 'success');
+  }
+
+  persist();
+  clearForm();
+  renderTable();
+  renderStats();
+}
+
+function readForm() {
+  return {
+    name:     document.getElementById('fName').value.trim(),
+    phone:    document.getElementById('fPhone').value.trim(),
+    vehicle:  document.getElementById('fVehicle').value.trim(),
+    rego:     document.getElementById('fRego').value.trim().toUpperCase(),
+    pickup:   document.getElementById('fPickup').value,
+    ret:      document.getElementById('fReturn').value,
+    rental:   parseFloat(document.getElementById('fRental').value) || 0,
+    bond:     parseFloat(document.getElementById('fBond').value) || 0,
+    payment:  document.getElementById('fPayment').value,
+    contract: document.getElementById('fContract').value,
+    status:   document.getElementById('fStatus').value,
+    notes:    document.getElementById('fNotes').value.trim(),
+  };
+}
+
+function clearForm() {
+  ['fName','fPhone','fVehicle','fRego','fPickup','fReturn','fRental','fBond','fNotes']
+    .forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fPayment').value  = 'Unpaid';
+  document.getElementById('fContract').value = 'Not Signed';
+  document.getElementById('fStatus').value   = 'Confirmed';
+  editingId = null;
+  document.getElementById('editingIndicator').style.display = 'none';
+  document.getElementById('formBtnLabel').textContent = 'Add Booking';
+  document.getElementById('formTitle').textContent = 'Add Booking';
+}
+
+function editBooking(id) {
+  const b = bookings.find(x => x.id === id);
+  if (!b) return;
+  editingId = id;
+  document.getElementById('fName').value     = b.name;
+  document.getElementById('fPhone').value    = b.phone;
+  document.getElementById('fVehicle').value  = b.vehicle;
+  document.getElementById('fRego').value     = b.rego;
+  document.getElementById('fPickup').value   = b.pickup;
+  document.getElementById('fReturn').value   = b.ret;
+  document.getElementById('fRental').value   = b.rental || '';
+  document.getElementById('fBond').value     = b.bond || '';
+  document.getElementById('fPayment').value  = b.payment;
+  document.getElementById('fContract').value = b.contract;
+  document.getElementById('fStatus').value   = b.status;
+  document.getElementById('fNotes').value    = b.notes || '';
+  document.getElementById('formBtnLabel').textContent = 'Save Changes';
+  document.getElementById('formTitle').textContent = 'Edit Booking';
+  document.getElementById('editingIndicator').style.display = 'inline';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteBooking(id) {
+  if (!confirm('Delete this booking? This cannot be undone.')) return;
+  bookings = bookings.filter(b => b.id !== id);
+  persist();
+  renderTable();
+  renderStats();
+  toast('Booking deleted.', 'danger');
+}
+
+function markReturned(id) {
+  const b = bookings.find(x => x.id === id);
+  if (!b) return;
+  b.status = 'Returned';
+  persist();
+  renderTable();
+  renderStats();
+  toast(`${b.name}'s booking marked as returned.`, 'success');
+}
+
+function openNotes(id) {
+  const b = bookings.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('modalFormGrid').innerHTML = `
+    <div class="form-group" style="grid-column:span 4">
+      <label>Notes for ${esc(b.name)}</label>
+      <textarea id="modalNotes" style="min-height:120px">${esc(b.notes||'')}</textarea>
+    </div>`;
+  editModalData = { id };
+  document.getElementById('editModal').classList.add('open');
+}
+
+function saveEdit() {
+  const { id } = editModalData;
+  const b = bookings.find(x => x.id === id);
+  if (b) {
+    b.notes = document.getElementById('modalNotes').value;
+    persist();
+    renderTable();
+    toast('Notes saved.', 'success');
+  }
+  closeModal();
+}
+
+function closeModal() {
+  document.getElementById('editModal').classList.remove('open');
+  editModalData = {};
+}
+
+function statusBadge(s) {
+  const map = {
+    'On Road':'badge-onroad','Returned':'badge-returned',
+    'Overdue':'badge-overdue','Confirmed':'badge-confirmed',
+    'Cancelled':'badge-cancelled','Pending':'badge-pending'
+  };
+  return `<span class="badge ${map[s]||'badge-pending'}"><span class="badge-dot"></span>${s}</span>`;
+}
+
+function paymentBadge(p) {
+  const map = { 'Paid':'badge-paid','Unpaid':'badge-unpaid','Partial':'badge-partial' };
+  return `<span class="badge ${map[p]||''}">${p}</span>`;
+}
+
+function contractBadge(c) {
+  return `<span class="badge ${c==='Signed'?'badge-signed':'badge-notsigned'}">${c}</span>`;
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  return `${day}/${m}/${y}`;
+}
+
+function isOverdue(b) {
+  if (b.status === 'Returned' || b.status === 'Cancelled') return false;
+  if (!b.ret) return false;
+  return new Date(b.ret) < new Date(new Date().toDateString());
+}
+
+function renderTable() {
+  const search   = (document.getElementById('searchInput').value || '').toLowerCase();
+  const fStatus  = document.getElementById('filterStatus').value;
+  const fPayment = document.getElementById('filterPayment').value;
+
+  bookings.forEach(b => {
+    if (isOverdue(b) && b.status === 'On Road') b.status = 'Overdue';
+  });
+
+  let filtered = bookings.filter(b => {
+    const matchSearch  = !search || [b.name,b.phone,b.vehicle,b.rego,b.notes||''].some(v=>v.toLowerCase().includes(search));
+    const matchStatus  = !fStatus  || b.status === fStatus;
+    const matchPayment = !fPayment || b.payment === fPayment;
+    return matchSearch && matchStatus && matchPayment;
+  });
+
+  document.getElementById('recordCount').textContent = `${filtered.length} record${filtered.length!==1?'s':''}`;
+
+  const tbody = document.getElementById('bookingsBody');
+  const empty = document.getElementById('emptyState');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = filtered.map(b => `
+    <tr class="${b.status==='Overdue'?'overdue-row':''}">
+      <td>
+        <div class="client-name">${esc(b.name)}</div>
+        <div class="client-phone">${esc(b.phone)}</div>
+      </td>
+      <td>
+        <div>${esc(b.vehicle)}</div>
+        <div style="font-size:11px;color:var(--muted);font-family:'Syne',sans-serif;letter-spacing:0.5px">${esc(b.rego)}</div>
+      </td>
+      <td>${fmtDate(b.pickup)}</td>
+      <td style="${b.status==='Overdue'?'color:var(--danger);font-weight:600':''}">${fmtDate(b.ret)}</td>
+      <td class="amount">$${(b.rental||0).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+      <td class="amount" style="color:var(--warning)">$${(b.bond||0).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+      <td>${paymentBadge(b.payment)}</td>
+      <td>${contractBadge(b.contract)}</td>
+      <td>${statusBadge(b.status)}</td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="editBooking('${b.id}')" title="Edit">✏️</button>
+          ${b.status!=='Returned'?`<button class="btn btn-success btn-sm" onclick="markReturned('${b.id}')" title="Mark Returned">✅</button>`:''}
+          <button class="btn btn-danger btn-sm" onclick="deleteBooking('${b.id}')" title="Delete">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function renderStats() {
+  const total   = bookings.length;
+  const onRoad  = bookings.filter(b=>b.status==='On Road').length;
+  const overdue = bookings.filter(b=>b.status==='Overdue').length;
+  const bond    = bookings.filter(b=>['On Road','Overdue','Confirmed'].includes(b.status)).reduce((s,b)=>s+(b.bond||0),0);
+  const revenue = bookings.filter(b=>b.payment==='Paid').reduce((s,b)=>s+(b.rental||0),0);
+
+  document.getElementById('statTotal').textContent   = total;
+  document.getElementById('statOnRoad').textContent  = onRoad;
+  document.getElementById('statOverdue').textContent = overdue;
+  document.getElementById('statBond').textContent    = '$'+bond.toLocaleString('en-AU',{minimumFractionDigits:0});
+  document.getElementById('statRevenue').textContent = '$'+revenue.toLocaleString('en-AU',{minimumFractionDigits:0});
+}
+
+function toast(msg, type='') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(()=>el.remove(), 3200);
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('editModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+renderStats();
+renderTable();
+</script>
+</body>
+</html>
